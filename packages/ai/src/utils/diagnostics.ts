@@ -1,0 +1,53 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { redactProviderErrorText, redactProviderErrorValue } from "./error-body.ts";
+
+export interface DiagnosticErrorInfo {
+	name?: string;
+	message: string;
+	stack?: string;
+	code?: string | number;
+}
+
+export interface AssistantMessageDiagnostic {
+	type: string;
+	timestamp: number;
+	error?: DiagnosticErrorInfo;
+	details?: Record<string, unknown>;
+}
+
+export function formatThrownValue(value: unknown): string {
+	if (value instanceof Error) return redactProviderErrorText(value.message || value.name);
+	if (typeof value === "string") return redactProviderErrorText(value);
+	return redactProviderErrorText(String(value));
+}
+
+export function extractDiagnosticError(error: unknown): DiagnosticErrorInfo {
+	if (!(error instanceof Error)) return { name: "ThrownValue", message: formatThrownValue(error) };
+	const code = (error as Error & { code?: unknown }).code;
+	return {
+		name: error.name || undefined,
+		message: redactProviderErrorText(error.message || error.name),
+		stack: error.stack === undefined ? undefined : redactProviderErrorText(error.stack),
+		code: typeof code === "string" || typeof code === "number" ? code : undefined,
+	};
+}
+
+export function createAssistantMessageDiagnostic(
+	type: string,
+	error: unknown,
+	details?: Record<string, unknown>,
+): AssistantMessageDiagnostic {
+	return {
+		type,
+		timestamp: Date.now(),
+		error: extractDiagnosticError(error),
+		details: details === undefined ? undefined : (redactProviderErrorValue(details) as Record<string, unknown>),
+	};
+}
+
+export function appendAssistantMessageDiagnostic<T extends { diagnostics?: AssistantMessageDiagnostic[] }>(
+	message: T,
+	diagnostic: AssistantMessageDiagnostic,
+): void {
+	message.diagnostics = [...(message.diagnostics ?? []), diagnostic];
+}

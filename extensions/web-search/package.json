@@ -1,0 +1,21 @@
+{
+  "name": "ti-web-search-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional safe, read-only public web research source for Ti",
+  "ti": {
+    "extensions": ["./index.ts"]
+  },
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "typescript": "5.9.3"
+  }
+}
